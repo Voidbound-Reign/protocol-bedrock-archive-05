@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROTOCOL: BEDROCK // ARCHIVE 05</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #05080b;
+      --bg-sculk: #0a1118;
+      --bg-panel: #0e1822;
+      --bg-card: #12202d;
+      --border-dim: #1d3347;
+      --sculk-cyan: #19d3da;
+      --sculk-glow: rgba(25, 211, 218, 0.25);
+      --amethyst: #b565f7;
+      --amethyst-glow: rgba(181, 101, 247, 0.25);
+      --redstone: #ff3b3b;
+      --emerald: #2ecc71;
+      --gold: #f5b041;
+      --text-main: #dbe8f4;
+      --text-muted: #7893ab;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(25, 211, 218, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(181, 101, 247, 0.07) 0%, transparent 45%),
+        linear-gradient(rgba(18, 32, 45, 0.25) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 32, 45, 0.25) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .pixel-font {
+      font-family: 'Silkscreen', monospace;
+    }
+
+    header {
+      border-bottom: 2px solid var(--border-dim);
+      background: rgba(10, 17, 24, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cmd-icon {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #c97a57, #8e5238);
+      border: 2px solid #e6a17c;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 3px;
+      box-shadow: 0 0 12px rgba(201, 122, 87, 0.4);
+    }
+
+    .cmd-icon span {
+      background: #19d3da;
+    }
+    .cmd-icon span:nth-child(odd) {
+      background: #b565f7;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      letter-spacing: 1px;
+      color: var(--sculk-cyan);
+      text-shadow: 0 0 10px var(--sculk-glow);
+    }
+
+    .timer-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--sculk-cyan);
+      color: var(--sculk-cyan);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .timer-pill.warning {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .timer-pill.critical {
+      border-color: var(--redstone);
+      color: var(--redstone);
+      box-shadow: 0 0 12px rgba(255, 59, 59, 0.35);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      color: var(--text-main);
+      padding: 7px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--sculk-cyan);
+      color: var(--sculk-cyan);
+      box-shadow: 0 0 10px var(--sculk-glow);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    .prologue-box {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-dim);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.75);
+      padding: 32px;
+      position: relative;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .prologue-box::before {
+      content: "REC // DEEP_DARK_SECTOR_05";
+      position: absolute;
+      top: -12px;
+      left: 20px;
+      background: var(--bg-void);
+      border: 1px solid var(--redstone);
+      color: var(--redstone);
+      font-size: 0.72rem;
+      padding: 2px 10px;
+      letter-spacing: 1.5px;
+    }
+
+    .time-limit-banner {
+      background: rgba(255, 59, 59, 0.08);
+      border: 1px solid var(--redstone);
+      border-left: 4px solid var(--redstone);
+      padding: 14px 16px;
+      margin: 18px 0 22px;
+      font-size: 0.88rem;
+    }
+
+    .chronology-item {
+      border-left: 2px solid var(--border-dim);
+      padding-left: 18px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .chronology-item::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--sculk-cyan);
+      position: absolute;
+      left: -6px;
+      top: 6px;
+      box-shadow: 0 0 8px var(--sculk-cyan);
+    }
+
+    .chronology-item.danger::before {
+      background: var(--redstone);
+      box-shadow: 0 0 8px var(--redstone);
+    }
+
+    .timestamp {
+      font-size: 0.78rem;
+      color: var(--amethyst);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #174954, #0e2e36);
+      border: 2px solid var(--sculk-cyan);
+      color: #ffffff;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.92rem;
+      padding: 13px 24px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 0 #07181d, 0 0 18px var(--sculk-glow);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #1f606e, #123b45);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #07181d;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .step-node {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      transition: all 0.25s;
+    }
+
+    .step-node.active {
+      border-color: var(--sculk-cyan);
+      color: var(--sculk-cyan);
+      background: rgba(25, 211, 218, 0.08);
+      box-shadow: inset 0 0 12px rgba(25, 211, 218, 0.15);
+    }
+
+    .step-node.solved {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(46, 204, 113, 0.08);
+    }
+
+    .layer-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-dim);
+      padding: 28px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65);
+      animation: fadeIn 0.4s ease;
+    }
+
+    .layer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--border-dim);
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .layer-tag {
+      background: rgba(181, 101, 247, 0.14);
+      border: 1px solid var(--amethyst);
+      color: var(--amethyst);
+      font-size: 0.72rem;
+      padding: 3px 9px;
+    }
+
+    .layer-title {
+      font-size: 1.2rem;
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .data-block {
+      background: var(--bg-void);
+      border: 1px solid var(--border-dim);
+      border-left: 3px solid var(--sculk-cyan);
+      padding: 16px 18px;
+      margin: 16px 0;
+      font-size: 0.88rem;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .stat-val {
+      font-size: 1.05rem;
+      color: var(--sculk-cyan);
+      font-weight: 700;
+      margin-top: 3px;
+      display: block;
+    }
+
+    .circuit-board {
+      background: #070c10;
+      border: 1px solid var(--border-dim);
+      padding: 18px;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+
+    .circuit-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      min-width: 600px;
+    }
+
+    .node-box {
+      background: var(--bg-card);
+      border: 1px solid #35526b;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      min-width: 145px;
+      text-align: center;
+    }
+
+    .node-comp {
+      border-color: var(--redstone);
+      color: #ff9c9c;
+    }
+
+    .wire {
+      height: 3px;
+      background: var(--redstone);
+      flex: 1;
+      box-shadow: 0 0 6px rgba(255, 59, 59, 0.5);
+    }
+
+    .sga-row {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .sga-tablet {
+      background: #14111d;
+      border: 2px solid var(--amethyst);
+      width: 84px;
+      height: 98px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 15px var(--amethyst-glow);
+    }
+
+    .sga-tablet svg {
+      width: 44px;
+      height: 44px;
+      stroke: #e2b8ff;
+      stroke-width: 3;
+      fill: none;
+    }
+
+    .sga-index {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .portal-arena {
+      display: grid;
+      grid-template-columns: repeat(5, 62px);
+      grid-template-rows: repeat(5, 62px);
+      gap: 6px;
+      justify-content: center;
+      margin: 22px auto;
+    }
+
+    .portal-cell {
+      width: 62px;
+      height: 62px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      user-select: none;
+    }
+
+    .portal-void {
+      background: radial-gradient(circle, #06131a, #020406);
+      border: 1px dashed #172a3a;
+      color: #2c4a63;
+    }
+
+    .portal-frame {
+      background: #274a43;
+      border: 2px solid #599c8e;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .portal-frame:hover {
+      border-color: var(--sculk-cyan);
+    }
+
+    .portal-frame.eye-on {
+      background: #1a3b34;
+      border-color: #7ef9c6;
+      box-shadow: inset 0 0 12px rgba(126, 249, 198, 0.45);
+    }
+
+    .eye-gem {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      background: #102420;
+      border: 1px solid #3c6e63;
+      margin-bottom: 3px;
+    }
+
+    .portal-frame.eye-on .eye-gem {
+      background: radial-gradient(circle, #a8ff78, #1f8a70);
+      border-color: #ffffff;
+      box-shadow: 0 0 8px #7ef9c6;
+    }
+
+    .unlock-bar {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-dim);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .code-input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--bg-void);
+      border: 2px solid var(--border-dim);
+      color: var(--sculk-cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 12px 14px;
+      letter-spacing: 1px;
+      outline: none;
+    }
+
+    .code-input:focus {
+      border-color: var(--sculk-cyan);
+      box-shadow: 0 0 12px var(--sculk-glow);
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      min-height: 22px;
+    }
+
+    .status-err {
+      color: var(--redstone);
+    }
+
+    .status-ok {
+      color: var(--emerald);
+    }
+
+    .victory-card {
+      background: linear-gradient(180deg, rgba(14, 24, 34, 0.96), rgba(7, 15, 22, 0.98));
+      border: 2px solid var(--sculk-cyan);
+      box-shadow: 0 0 35px rgba(25, 211, 218, 0.18), 0 18px 45px rgba(0, 0, 0, 0.8);
+      padding: 34px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .epilogue-quote {
+      border-left: 3px solid var(--amethyst);
+      background: rgba(181, 101, 247, 0.06);
+      padding: 18px 20px;
+      margin: 22px 0;
+      font-style: italic;
+      color: #e6eef7;
+    }
+
+    .beam-line {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--sculk-cyan), var(--amethyst), var(--emerald), transparent);
+      margin: 22px 0;
+    }
+
+    /* DEFEAT POP-UP MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 9, 0.88);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .defeat-modal {
+      width: 100%;
+      max-width: 640px;
+      background: linear-gradient(180deg, #170b0e, #0b070a);
+      border: 2px solid var(--redstone);
+      box-shadow: 0 0 40px rgba(255, 59, 59, 0.35), 0 20px 50px rgba(0, 0, 0, 0.9);
+      padding: 30px;
+      position: relative;
+    }
+
+    .defeat-badge {
+      display: inline-block;
+      background: rgba(255, 59, 59, 0.15);
+      border: 1px solid var(--redstone);
+      color: #ff8a8a;
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .defeat-lore {
+      border-left: 3px solid var(--redstone);
+      background: rgba(255, 59, 59, 0.06);
+      padding: 16px 18px;
+      margin: 18px 0;
+      font-size: 0.9rem;
+      color: #f3d6d6;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #6e1616, #3d0b0b);
+      border: 2px solid var(--redstone);
+      color: #ffffff;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.88rem;
+      padding: 12px 20px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(180deg, #8e1d1d, #520f0f);
+    }
+
+    .scratchpad {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 310px;
+      max-width: calc(100vw - 36px);
+      background: #16130e;
+      border: 2px solid #7d6238;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.85);
+      z-index: 90;
+      display: none;
+    }
+
+    .scratchpad.open {
+      display: block;
+    }
+
+    .scratchpad-head {
+      background: #2b2113;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: #e8c78e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #594425;
+    }
+
+    .scratchpad textarea {
+      width: 100%;
+      height: 180px;
+      background: #1a1610;
+      color: #f2dfb8;
+      border: none;
+      padding: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      resize: vertical;
+      outline: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="cmd-icon">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <span class="brand-title pixel-font">ARCHIVE 05 // BEDROCK</span>
+    </div>
+    <div class="header-actions">
+      <div id="timerDisplay" class="timer-pill">WAKTU: 60:00</div>
+      <button class="btn-ghost" id="toggleNoteBtn">CATATAN</button>
+      <button class="btn-ghost" id="resetBtn">RESET</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- PROLOGUE -->
+    <section id="prologueScreen" class="prologue-box">
+      <h1 class="pixel-font" style="color: var(--sculk-cyan); font-size: 1.35rem; margin-bottom: 8px;">
+        LAPORAN EKSPEDISI SEKUNDER — SEED #8841092
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 14px;">
+        Status Berkas: TERKUNCI OLEH PROTOKOL LIMA SEGEL (BEDROCK ENGINE v1.21)
+      </p>
+
+      <div class="time-limit-banner">
+        <strong style="color: var(--redstone); display: block; margin-bottom: 4px;">
+          PERINGATAN BATAS WAKTU: 01 JAM 00 MENIT (3.600 DETIK)
+        </strong>
+        Hitung mundur aktif segera setelah kamu menekan tombol masuk ke Segel 01. Jika waktu habis sebelum gerbang ruang inti terbuka, penguncian darurat Sektor 05 akan mengunci jalur keluar secara permanen.
+      </div>
+
+      <div class="chronology-item">
+        <span class="timestamp">HARI 01 // 04:12 - OVERWORLD [X: 112, Y: 68, Z: -240]</span>
+        <p style="font-size: 0.9rem;">
+          Tim Survei Deep Dark yang dipimpin Arsitek Kael menemukan ruang bawah tanah yang tidak tercatat dalam generasi dunia standar. Di pusat ruangan berdiri satu unit <em>Command Block</em> aktif yang terus memancarkan pulsa merah ke lapisan <em>Sculk</em> di sekelilingnya.
+        </p>
+      </div>
+
+      <div class="chronology-item">
+        <span class="timestamp">HARI 03 // 19:47 - RUANG KENDALI BAWAH TANAH</span>
+        <p style="font-size: 0.9rem;">
+          Saat tim mencoba memutus aliran <em>Redstone</em> utama, seluruh terowongan akses tertutup otomatis oleh dinding blok berlapis. Kael mencatat bahwa sistem ini tidak menggunakan kata sandi acak, melainkan mengunci dirinya dengan lima mekanisme asli dunia Bedrock yang saling terhubung satu sama lain.
+        </p>
+      </div>
+
+      <div class="chronology-item">
+        <span class="timestamp">HARI 05 // 23:05 - TRANSMISI TERAKHIR KAEL</span>
+        <p style="font-size: 0.9rem;">
+          "Oksigen menipis dan suara getaran dari bawah semakin dekat. Aku telah menyalin kelima parameter kunci dari ruang mesin ke terminal ini sebelum jaringan terputus. Tidak ada panduan manual di sini—siapa pun yang menemukan terminal ini harus menghitung ulang seluruh mekanisme dari awal."
+        </p>
+      </div>
+
+      <div class="chronology-item danger">
+        <span class="timestamp" style="color: var(--redstone);">HARI 06 // 00:00 - SINYAL HILANG</span>
+        <p style="font-size: 0.9rem;">
+          Kontak dengan Tim Survei Sektor 05 terputus total. Hanya lima terminal segel yang tersisa dan menunggu verifikasi logika murni untuk membuka gerbang ruang inti.
+        </p>
+      </div>
+
+      <div style="margin-top: 28px; display: flex; justify-content: flex-end;">
+        <button class="btn-primary" id="startProtocolBtn">MULAI HITUNG MUNDUR &amp; MASUK SEGEL 01 &gt;&gt;</button>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY -->
+    <section id="gameScreen" class="hidden">
+      <div class="stepper" id="stepper">
+        <div class="step-node active" data-step="1">SEGEL 01</div>
+        <div class="step-node" data-step="2">SEGEL 02</div>
+        <div class="step-node" data-step="3">SEGEL 03</div>
+        <div class="step-node" data-step="4">SEGEL 04</div>
+        <div class="step-node" data-step="5">SEGEL 05</div>
+      </div>
+
+      <!-- LAYER 1 -->
+      <article id="layer1" class="layer-card">
+        <div class="layer-header">
+          <div>
+            <span class="layer-tag">LAYER 01 // KALIBRASI RUANG</span>
+            <h2 class="layer-title pixel-font">PORTAL TERPUTUS &amp; SUBCHUNK</h2>
+          </div>
+        </div>
+
+        <p style="font-size: 0.9rem;">
+          Log telemetri mencatat bahwa Kael membuka portal darurat di dimensi <strong>Nether</strong>, namun distorsi medan magnet menggeser titik keluarnya di <strong>Overworld</strong> sebelum sistem memetakan koordinat ke indeks <em>Chunk</em> dan <em>Subchunk</em>.
+        </p>
+
+        <div class="data-grid">
+          <div class="stat-box">
+            <span class="stat-label">Koordinat Nether Tercatat</span>
+            <span class="stat-val">X: -91 | Y: 74 | Z: 53</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Kalibrasi Portal (Overworld)</span>
+            <span class="stat-val">dX: +19 | dZ: -11</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Format Kunci</span>
+            <span class="stat-val">CX_CZ_SY</span>
+          </div>
+        </div>
+
+        <div class="data-block">
+          <div style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 6px;">// LOG KALIBRASI MESIN:</div>
+          <div>1. Konversi dimensi horizontal berlaku sebelum pergeseran kalibrasi lokal ditambahkan.</div>
+          <div>2. Pembagian ruang menggunakan ukuran 16&times;16&times;16 blok dengan pembulatan ke bawah (floor) menuju bilangan bulat negatif/positif.</div>
+          <div>3. Nilai ketinggian akhir memakai ketinggian portal di Overworld (identik dengan Y tercatat).</div>
+        </div>
+
+        <div class="unlock-bar">
+          <input type="text" id="input1" class="code-input" placeholder="Masukkan kunci Segel 01..." autocomplete="off" />
+          <button class="btn-primary" onclick="verifyLayer(1)">VERIFIKASI</button>
+        </div>
+        <div id="msg1" class="status-msg"></div>
+      </article>
+
+      <!-- LAYER 2 -->
+      <article id="layer2" class="layer-card hidden">
+        <div class="layer-header">
+          <div>
+            <span class="layer-tag">LAYER 02 // LOGIKA REDSTONE BEDROCK</span>
+            <h2 class="layer-title pixel-font">MATRIKS KOMPARATOR BERTINGKAT</h2>
+          </div>
+        </div>
+
+        <p style="font-size: 0.9rem;">
+          Pintu ruang kedua dikendalikan oleh tiga rangkaian <em>Redstone Comparator</em> yang membaca status wadah khas <strong>Bedrock Edition</strong>. Setiap jalur menghasilkan kekuatan sinyal bulat (0–15).
+        </p>
+
+        <div class="circuit-board">
+          <div class="circuit-row">
+            <div class="node-box"><strong>CABANG A</strong><br>Lectern (Hal. 9 / 15)</div>
+            <div class="wire"></div>
+            <div class="node-box node-comp">COMPARATOR 1<br>[Mode: COMPARE]</div>
+            <div class="wire"></div>
+            <div class="node-box"><strong>CABANG B</strong><br>Cauldron Potion (2/3)</div>
+          </div>
+          <div class="circuit-row">
+            <div class="node-box"><strong>CABANG C</strong><br>Chest (14 Slot Penuh / 27)</div>
+            <div class="wire"></div>
+            <div class="node-box node-comp">COMPARATOR 2<br>[Mode: SUBTRACT]</div>
+            <div class="wire"></div>
+            <div class="node-box"><strong>SAMPING C2</strong><br>Cauldron Air (1/3)</div>
+          </div>
+        </div>
+
+        <div class="data-block">
+          <div style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 6px;">// SPESIFIKASI SIRKUIT:</div>
+          <div>&bull; <strong>D1:</strong> Sinyal Cabang A dikurangi sinyal Cabang B.</div>
+          <div>&bull; <strong>D2:</strong> Hasil keluar dari Comparator 2 setelah dikurangi sinyal Samping C2.</div>
+          <div>&bull; <strong>D3:</strong> Selisih absolut antara D1 dan D2 dikalikan 2, lalu dipotong maksimal 15.</div>
+          <div>&bull; Gabungkan <strong>D1, D2, D3</strong> menjadi format dua digit per angka: <code>D1-D2-D3</code></div>
+        </div>
+
+        <div class="unlock-bar">
+          <input type="text" id="input2" class="code-input" placeholder="Masukkan kunci Segel 02..." autocomplete="off" />
+          <button class="btn-primary" onclick="verifyLayer(2)">VERIFIKASI</button>
+        </div>
+        <div id="msg2" class="status-msg"></div>
+      </article>
+
+      <!-- LAYER 3 -->
+      <article id="layer3" class="layer-card hidden">
+        <div class="layer-header">
+          <div>
+            <span class="layer-tag">LAYER 03 // PRASASTI &amp; ANVIL</span>
+            <h2 class="layer-title pixel-font">ENKRIPSI GALACTIC BERANTAI</h2>
+          </div>
+        </div>
+
+        <p style="font-size: 0.9rem;">
+          Empat lempeng batu bertuliskan simbol <em>Standard Galactic Alphabet</em> ditemukan di sebelah <em>Anvil</em> retak. Huruf hasil terjemahan awal telah digeser maju di alfabet (A=1 ... Z=26, berputar setelah Z) menggunakan catatan biaya XP penempaan.
+        </p>
+
+        <div class="sga-row">
+          <div class="sga-tablet">
+            <svg viewBox="0 0 40 40">
+              <line x1="10" y1="8" x2="10" y2="32"/>
+              <polyline points="28,8 14,20 28,32"/>
+              <circle cx="31" cy="20" r="2" fill="#e2b8ff"/>
+            </svg>
+            <span class="sga-index">POSISI 1</span>
+          </div>
+          <div class="sga-tablet">
+            <svg viewBox="0 0 40 40">
+              <polyline points="10,10 10,28 30,28 30,10"/>
+              <circle cx="20" cy="14" r="2.5" fill="#e2b8ff"/>
+            </svg>
+            <span class="sga-index">POSISI 2</span>
+          </div>
+          <div class="sga-tablet">
+            <svg viewBox="0 0 40 40">
+              <line x1="12" y1="8" x2="12" y2="32"/>
+              <line x1="12" y1="12" x2="28" y2="12"/>
+              <line x1="28" y1="12" x2="28" y2="22"/>
+            </svg>
+            <span class="sga-index">POSISI 3</span>
+          </div>
+          <div class="sga-tablet">
+            <svg viewBox="0 0 40 40">
+              <line x1="10" y1="8" x2="20" y2="20"/>
+              <line x1="30" y1="8" x2="20" y2="20"/>
+              <line x1="20" y1="20" x2="20" y2="33"/>
+              <line x1="12" y1="33" x2="28" y2="33"/>
+            </svg>
+            <span class="sga-index">POSISI 4</span>
+          </div>
+        </div>
+
+        <div class="data-block">
+          <div style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 6px;">// CATATAN TRANSAKSI ANVIL:</div>
+          <div>&bull; Penempaan 1 (<em>Sharpness IV + Unbreaking III</em>): <strong>Biaya 7 Level</strong></div>
+          <div>&bull; Penempaan 2 (<em>Mending + Rename</em>): <strong>Biaya 4 Level</strong></div>
+          <div>&bull; Penempaan 3 (<em>Efficiency V</em>): <strong>Biaya 11 Level</strong></div>
+          <div>&bull; Penempaan 4 (<em>Silk Touch + Repair</em>): <strong>Biaya 6 Level</strong></div>
+          <div style="margin-top: 8px; color: var(--gold);">
+            Aturan Ekstraksi: Geser setiap huruf <strong>MUNDUR</strong> sesuai urutan biaya XP dari yang <strong>TERBESAR ke TERKECIL</strong> (untuk Posisi 1 sampai Posisi 4).
+          </div>
+        </div>
+
+        <div class="unlock-bar">
+          <input type="text" id="input3" class="code-input" placeholder="Masukkan kata 4 huruf..." autocomplete="off" />
+          <button class="btn-primary" onclick="verifyLayer(3)">VERIFIKASI</button>
+        </div>
+        <div id="msg3" class="status-msg"></div>
+      </article>
+
+      <!-- LAYER 4 -->
+      <!--
+        ===================================================================
+        [ARCHIVAL_TRACE // SECTOR_05_DOM_LOG]
+        REAGEN_URUTAN_CAULDRON:
+        1. AWKWARD_BASE   -> KODE_FRAG_A = "SCULK"
+        2. BLAZE_INFUSION -> KODE_FRAG_B = "VEIN"
+        3. REDSTONE_EXT   -> KODE_FRAG_C = "94"
+        ATURAN_SUSUNAN: GABUNGKAN [FRAG_B]-[FRAG_C]-[FRAG_A]
+        ===================================================================
+      -->
+      <article id="layer4" class="layer-card hidden" data-cauldron-state="BREWING_LOCKED" data-checksum-tag="DOM_INSPECTION_REQUIRED">
+        <div class="layer-header">
+          <div>
+            <span class="layer-tag">LAYER 04 // ALKIMIA &amp; STRUKTUR ARSIP</span>
+            <h2 class="layer-title pixel-font">RESIDU CAULDRON TERSEMBUNYI</h2>
+          </div>
+        </div>
+
+        <p style="font-size: 0.9rem;">
+          Di ruang alkimia, Kael menuangkan tiga tahap ramuan ke dalam <em>Cauldron</em> Bedrock hingga cairan berubah warna pekat. Layar terminal di permukaan tampak kosong dari formula, karena catatan reagen disimpan di balik lapisan dokumen arsip ini sendiri.
+        </p>
+
+        <div class="data-grid">
+          <div class="stat-box">
+            <span class="stat-label">Tahap 01</span>
+            <span class="stat-val" style="color: var(--amethyst);">Nether Wart</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Tahap 02</span>
+            <span class="stat-val" style="color: var(--gold);">Blaze Powder</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Tahap 03</span>
+            <span class="stat-val" style="color: var(--redstone);">Redstone Dust</span>
+          </div>
+        </div>
+
+        <div class="data-block">
+          <div style="color: var(--text-muted); font-size: 0.8rem;">// STATUS TAMPILAN VISUAL:</div>
+          <div>Lapisan permukaan tidak memuat fragmen sandi. Periksa struktur mentah halaman ini untuk membaca catatan arsip yang ditinggalkan pada elemen Layer 04.</div>
+        </div>
+
+        <div class="unlock-bar">
+          <input type="text" id="input4" class="code-input" placeholder="Masukkan kunci Segel 04..." autocomplete="off" />
+          <button class="btn-primary" onclick="verifyLayer(4)">VERIFIKASI</button>
+        </div>
+        <div id="msg4" class="status-msg"></div>
+      </article>
+
+      <!-- LAYER 5 -->
+      <article id="layer5" class="layer-card hidden">
+        <div class="layer-header">
+          <div>
+            <span class="layer-tag">LAYER 05 // GERBANG INTI STRONGHOLD</span>
+            <h2 class="layer-title pixel-font">ORIENTASI 12 BINGKAI END PORTAL</h2>
+          </div>
+        </div>
+
+        <p style="font-size: 0.9rem;">
+          Segel terakhir mengunci bingkai <em>End Portal</em>. Klik bingkai untuk memasang atau melepas <em>Eye of Ender</em> (<strong>1</strong> = Terpasang, <strong>0</strong> = Kosong) sesuai log orientasi berikut, lalu gabungkan hasilnya dengan parameter segel sebelumnya.
+        </p>
+
+        <div class="data-block">
+          <div>&bull; Bingkai <strong>#1, #3, #4, #7, #9, #12</strong> menghadap lurus ke pusat portal dan telah terisi.</div>
+          <div>&bull; Bingkai <strong>#2, #5, #8, #11</strong> terpasang miring keluar sehingga mata gagal terkunci.</div>
+          <div>&bull; Bingkai <strong>#6</strong> dan <strong>#10</strong> memiliki status biner yang sama dengan bit ganjil/genap dari hasil <strong>D3 pada Segel 02</strong> (1 jika D3 ganjil, 0 jika D3 genap).</div>
+          <div style="margin-top: 8px; color: var(--sculk-cyan);">
+            Format Sandi Final: <code>[12-BIT BINER #1..#12]-[NILAI ABSOLUT CX DARI SEGEL 01]</code>
+          </div>
+        </div>
+
+        <div class="portal-arena" id="portalGrid">
+          <div class="portal-cell"></div>
+          <div class="portal-cell portal-frame" data-idx="1" onclick="toggleFrame(this)"><div class="eye-gem"></div>#1</div>
+          <div class="portal-cell portal-frame" data-idx="2" onclick="toggleFrame(this)"><div class="eye-gem"></div>#2</div>
+          <div class="portal-cell portal-frame" data-idx="3" onclick="toggleFrame(this)"><div class="eye-gem"></div>#3</div>
+          <div class="portal-cell"></div>
+
+          <div class="portal-cell portal-frame" data-idx="12" onclick="toggleFrame(this)"><div class="eye-gem"></div>#12</div>
+          <div class="portal-cell portal-void">VOID</div>
+          <div class="portal-cell portal-void">VOID</div>
+          <div class="portal-cell portal-void">VOID</div>
+          <div class="portal-cell portal-frame" data-idx="4" onclick="toggleFrame(this)"><div class="eye-gem"></div>#4</div>
+
+          <div class="portal-cell portal-frame" data-idx="11" onclick="toggleFrame(this)"><div class="eye-gem"></div>#11</div>
+          <div class="portal-cell portal-void">VOID</div>
+          <div class="portal-cell portal-void">CORE</div>
+          <div class="portal-cell portal-void">VOID</div>
+          <div class="portal-cell portal-frame" data-idx="5" onclick="toggleFrame(this)"><div class="eye-gem"></div>#5</div>
+
+          <div class="portal-cell portal-frame" data-idx="10" onclick="toggleFrame(this)"><div class="eye-gem"></div>#10</div>
+          <div class="portal-cell portal-void">VOID</div>
+          <div class="portal-cell portal-void">VOID</div>
+          <div class="portal-cell portal-void">VOID</div>
+          <div class="portal-cell portal-frame" data-idx="6" onclick="toggleFrame(this)"><div class="eye-gem"></div>#6</div>
+
+          <div class="portal-cell"></div>
+          <div class="portal-cell portal-frame" data-idx="9" onclick="toggleFrame(this)"><div class="eye-gem"></div>#9</div>
+          <div class="portal-cell portal-frame" data-idx="8" onclick="toggleFrame(this)"><div class="eye-gem"></div>#8</div>
+          <div class="portal-cell portal-frame" data-idx="7" onclick="toggleFrame(this)"><div class="eye-gem"></div>#7</div>
+          <div class="portal-cell"></div>
+        </div>
+
+        <div class="unlock-bar">
+          <input type="text" id="input5" class="code-input" placeholder="Masukkan kunci Segel 05..." autocomplete="off" />
+          <button class="btn-primary" onclick="verifyLayer(5)">BUKA GERBANG INTI</button>
+        </div>
+        <div id="msg5" class="status-msg"></div>
+      </article>
+
+      <!-- DRAMATIC ENDING -->
+      <article id="victoryScreen" class="victory-card hidden">
+        <span class="layer-tag" style="border-color: var(--emerald); color: var(--emerald); background: rgba(46,204,113,0.12);">
+          ARSIP TERBUKA // SELURUH SEGEL TERPECAHKAN
+        </span>
+        <h2 class="layer-title pixel-font" style="color: var(--sculk-cyan); margin-top: 12px; font-size: 1.35rem;">
+          CAHAYA DI UJUNG KEDALAMAN
+        </h2>
+
+        <div class="beam-line"></div>
+
+        <p style="font-size: 0.92rem; margin-bottom: 14px;">
+          Detak pulsa merah dari <em>Command Block</em> itu akhirnya melambat—bukan padam, melainkan berubah menjadi cahaya biru keperakan yang tenang. Pintu batu setebal belasan blok di Sektor 05 bergeser perlahan dengan gemuruh yang tidak lagi terasa mengancam, melainkan seperti napas lega setelah bertahun-tahun tertahan.
+        </p>
+
+        <p style="font-size: 0.92rem; margin-bottom: 14px;">
+          Di balik gerbang yang baru terbuka, tidak ada jebakan maupun raungan dari kegelapan. Hanya sebuah meja kerja kecil di samping inti kristal, selembar peta ukiran tangan milik Tim Survei Sektor 05, dan sebuah lentera jiwa yang masih menyala pelan—seolah sengaja ditinggalkan untuk menuntun siapa pun yang bersedia berpikir sampai akhir.
+        </p>
+
+        <div class="epilogue-quote">
+          "Kalau kamu membaca baris ini, berarti kamu tidak menyerah pada gelapnya kedalaman. Kami mungkin tidak sempat membawa keluar seluruh arsip ini, tapi setiap hitungan yang kamu selesaikan barusan membuktikan bahwa jejak kami tidak pernah benar-benar hilang."
+          <div style="margin-top: 10px; font-style: normal; font-size: 0.8rem; color: var(--amethyst);">
+            — Catatan Terakhir Arsitek Kael, Sektor 05
+          </div>
+        </div>
+
+        <p style="font-size: 0.9rem; color: var(--text-muted);">
+          Untuk pertama kalinya sejak Hari 06, sinyal dari kedalaman terdengar utuh—bukan sebagai tanda bahaya, melainkan sebagai penutup dari sebuah perjalanan yang akhirnya tuntas.
+        </p>
+
+        <div class="data-block" style="border-left-color: var(--emerald); margin-top: 22px;">
+          <div>STATUS EKSPEDISI: <strong style="color: var(--emerald);">SELESAI // JALUR KELUAR TERBUKA</strong></div>
+          <div>WAKTU PENYELESAIAN: <strong id="finalTime">00:00</strong></div>
+          <div>SISA WAKTU: <strong id="remainingAtEnd">00:00</strong></div>
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- POP-UP KEKALAHAAN (WAKTU HABIS) -->
+  <div id="defeatModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="defeatTitle">
+    <div class="defeat-modal">
+      <span class="defeat-badge">PROTOKOL GAGAL // WAKTU 60:00 HABIS</span>
+      <h2 id="defeatTitle" class="pixel-font" style="color: var(--redstone); font-size: 1.3rem;">
+        TERKUNCI DI DALAM KEDALAMAN
+      </h2>
+
+      <div class="defeat-lore">
+        Jarum jam internal Sektor 05 menyentuh angka nol. Seluruh sirkuit <em>Redstone</em> berdenyut serentak dalam warna merah pekat, diikuti dentuman berat dari dinding blok yang mengunci ulang setiap koridor akses.
+        <br><br>
+        Di ruang kendali yang mulai diliputi kabut spora <em>Sculk</em>, terminal milik Kael berkedip sekali sebelum layar utamanya menampilkan log terakhir: <em>"Batas siklus terlampaui. Jejak ekspedisi kembali menyatu dengan sunyi bawah tanah."</em>
+      </div>
+
+      <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 20px;">
+        Waktu habis sebelum kelima segel berhasil dibuka. Kamu harus memulai ulang ekspedisi dari awal.
+      </p>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
+        <button class="btn-danger" id="restartFromDefeatBtn">ULANGI DARI AWAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRATCHPAD -->
+  <aside class="scratchpad" id="scratchpad">
+    <div class="scratchpad-head">
+      <span>BUKU CATATAN LAPANGAN</span>
+      <button class="btn-ghost" style="padding: 2px 7px; font-size: 0.7rem;" id="closeNoteBtn">X</button>
+    </div>
+    <textarea id="noteArea" placeholder="Gunakan area ini untuk menghitung koordinat, sinyal, dan sandi..."></textarea>
+  </aside>
+
+  <script>
+    const TOTAL_SECONDS = 3600; // 1 jam
+    let remainingSeconds = TOTAL_SECONDS;
+    let timerInterval = null;
+    let gameFinished = false;
+    let gameStarted = false;
+    let startTime = null;
+
+    const timerDisplay = document.getElementById('timerDisplay');
+    const defeatModal = document.getElementById('defeatModal');
+    const prologueScreen = document.getElementById('prologueScreen');
+    const gameScreen = document.getElementById('gameScreen');
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, type = 'square', duration = 0.12) {
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playEndingChord() {
+      const notes = [392.00, 493.88, 587.33, 783.99];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playTone(n, 'triangle', 0.55), idx * 180);
+      });
+    }
+
+    function playDefeatSound() {
+      const notes = [220, 185, 146.83, 110];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playTone(n, 'sawtooth', 0.35), idx * 170);
+      });
+    }
+
+    function formatClock(sec) {
+      const safe = Math.max(0, sec);
+      const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+      const secs = String(safe % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = `WAKTU: ${formatClock(remainingSeconds)}`;
+      timerDisplay.classList.remove('warning', 'critical');
+      if (remainingSeconds <= 300) {
+        timerDisplay.classList.add('critical');
+      } else if (remainingSeconds <= 900) {
+        timerDisplay.classList.add('warning');
+      }
+    }
+
+    function triggerDefeat() {
+      if (gameFinished) return;
+      gameFinished = true;
+      clearInterval(timerInterval);
+      playDefeatSound();
+      defeatModal.classList.remove('hidden');
+    }
+
+    function startCountdown() {
+      clearInterval(timerInterval);
+      remainingSeconds = TOTAL_SECONDS;
+      gameFinished = false;
+      updateTimerUI();
+
+      timerInterval = setInterval(() => {
+        if (gameFinished) {
+          clearInterval(timerInterval);
+          return;
+        }
+        remainingSeconds -= 1;
+        updateTimerUI();
+        if (remainingSeconds <= 0) {
+          triggerDefeat();
+        }
+      }, 1000);
+    }
+
+    function digestCode(str) {
+      let h1 = 0xdeadbeef;
+      let h2 = 0x41c6ce57;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    const EXPECTED_DIGESTS = {
+      1: digestCode("-45_25_4"),
+      2: digestCode("05-07-04"),
+      3: digestCode("ZNLB"),
+      4: digestCode("VEIN-94-SCULK"),
+      5: digestCode("101100101001-45")
+    };
+
+    document.getElementById('startProtocolBtn').addEventListener('click', () => {
+      playTone(520, 'square', 0.15);
+      prologueScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      gameStarted = true;
+      startTime = Date.now();
+      startCountdown();
+    });
+
+    const scratchpad = document.getElementById('scratchpad');
+    const noteArea = document.getElementById('noteArea');
+    noteArea.value = localStorage.getItem('bedrock_arg_notes') || '';
+    noteArea.addEventListener('input', () => {
+      localStorage.setItem('bedrock_arg_notes', noteArea.value);
+    });
+
+    document.getElementById('toggleNoteBtn').addEventListener('click', () => {
+      scratchpad.classList.toggle('open');
+      playTone(400, 'sine', 0.08);
+    });
+
+    document.getElementById('closeNoteBtn').addEventListener('click', () => {
+      scratchpad.classList.remove('open');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (confirm('Ulangi seluruh progres dan reset timer 1 jam?')) {
+        location.reload();
+      }
+    });
+
+    document.getElementById('restartFromDefeatBtn').addEventListener('click', () => {
+      location.reload();
+    });
+
+    function toggleFrame(el) {
+      if (gameFinished) return;
+      el.classList.toggle('eye-on');
+      playTone(el.classList.contains('eye-on') ? 680 : 320, 'triangle', 0.09);
+    }
+
+    function verifyLayer(layerNum) {
+      if (gameFinished || !gameStarted) return;
+
+      const inputEl = document.getElementById(`input${layerNum}`);
+      const msgEl = document.getElementById(`msg${layerNum}`);
+      const rawVal = inputEl.value.trim().toUpperCase();
+
+      if (!rawVal) return;
+
+      if (digestCode(rawVal) === EXPECTED_DIGESTS[layerNum]) {
+        playTone(587.33, 'square', 0.1);
+        setTimeout(() => playTone(880, 'square', 0.2), 110);
+
+        msgEl.className = 'status-msg status-ok';
+        msgEl.textContent = 'SEGEL TERVERIFIKASI. MEMBUKA LAPISAN BERIKUTNYA...';
+
+        const stepNode = document.querySelector(`.step-node[data-step="${layerNum}"]`);
+        if (stepNode) {
+          stepNode.classList.remove('active');
+          stepNode.classList.add('solved');
+        }
+
+        setTimeout(() => {
+          if (gameFinished) return;
+          document.getElementById(`layer${layerNum}`).classList.add('hidden');
+          if (layerNum < 5) {
+            const nextLayer = layerNum + 1;
+            document.getElementById(`layer${nextLayer}`).classList.remove('hidden');
+            const nextStep = document.querySelector(`.step-node[data-step="${nextLayer}"]`);
+            if (nextStep) nextStep.classList.add('active');
+          } else {
+            gameFinished = true;
+            clearInterval(timerInterval);
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            document.getElementById('finalTime').textContent = formatClock(elapsed);
+            document.getElementById('remainingAtEnd').textContent = formatClock(remainingSeconds);
+            document.getElementById('victoryScreen').classList.remove('hidden');
+            playEndingChord();
+          }
+        }, 850);
+      } else {
+        playTone(150, 'sawtooth', 0.25);
+        msgEl.className = 'status-msg status-err';
+        msgEl.textContent = 'AKSES DITOLAK // PARAMETER TIDAK COCOK';
+        inputEl.classList.remove('shake');
+        void inputEl.offsetWidth;
+        inputEl.classList.add('shake');
+      }
+    }
+
+    for (let i = 1; i <= 5; i++) {
+      document.getElementById(`input${i}`).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyLayer(i);
+      });
+    }
+
+    updateTimerUI();
+  </script>
+</body>
+</html>
